@@ -152,6 +152,12 @@ body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top
 #ph-resume { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); z-index: 60;
   padding: 12px 20px; border-radius: 999px; border: 0; background: #17803f; color: #fff; font: 700 16px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 #ph-resume[hidden] { display: none; }
+
+/* update 9: Material icons in the reading bar */
+#ph-bar .btn .ph-ic { width: 24px; height: 24px; flex: none; }
+/* update 10: More keeps its dot beside the icon */
+#ph-more { position: relative; }
+#ph-more .dot { position: absolute; top: 6px; right: calc(50% - 18px); }
 </style>
 <script>try{var t=localStorage.getItem('mneme.theme');if(localStorage.getItem('mneme.skin')==='night')t='dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head><body>
@@ -376,6 +382,38 @@ try { var _lk = 'reader.listen.v1', _ls = JSON.parse(localStorage.getItem(_lk) |
           else { var l = $('b-listen'); if (l) { if (listenOn()) l.click(); l.click(); } } } catch (e) {}
   });
   setInterval(function () { if (!btn.hidden && window.speechSynthesis && speechSynthesis.speaking && !speechSynthesis.paused) btn.hidden = true; }, 1000);
+})();
+
+
+/* ---- update 9: Google's Material icons for Listen (headphones; pause while reading) and Swift (speed) ---- */
+(function () {
+  var P = {headphones: 'M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z', speed: 'M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z'};
+  var svg = function (d) { return '<svg class="ph-ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>'; };
+  var l = document.getElementById('b-listen'), w = document.getElementById('b-swift');
+  if (w) w.innerHTML = svg(P.speed) + '<span>Swift</span>';
+  if (!l) return;
+  // the reader rewrites Listen's label when reading starts or stops; its icon is drawn again each time
+  function paint() { var on = l.getAttribute('aria-pressed') === 'true' || l.textContent.indexOf('\u275A') >= 0, want = on ? 'pause' : 'headphones';
+    if (l.dataset.ic === want && l.querySelector('.ph-ic')) return; l.dataset.ic = want; l.innerHTML = svg(P[want]) + '<span>Listen</span>'; }
+  paint(); new MutationObserver(paint).observe(l, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed']});
+})();
+
+
+/* ---- update 10: Material icons for Pacer (linear scale; pause while running), Recall (psychology) and More (more horiz) ---- */
+(function () {
+  var P = {pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z', pacer: 'M19.5 9.5c-1.03 0-1.9.62-2.29 1.5h-2.92c-.39-.88-1.26-1.5-2.29-1.5s-1.9.62-2.29 1.5H6.79c-.39-.88-1.26-1.5-2.29-1.5C3.12 9.5 2 10.62 2 12s1.12 2.5 2.5 2.5c1.03 0 1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5s1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5 1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5z', recall: 'M13 8.57c-.79 0-1.43.64-1.43 1.43s.64 1.43 1.43 1.43 1.43-.64 1.43-1.43-.64-1.43-1.43-1.43zM13 3C9.25 3 6.2 5.94 6.02 9.64L4.1 12.2c-.25.33-.01.8.4.8H6v3c0 1.1.9 2 2 2h1v3h7v-4.68c2.36-1.12 4-3.53 4-6.32 0-3.87-3.13-7-7-7zm3 7c0 .13-.01.26-.02.39l.83.66c.08.06.1.16.05.25l-.8 1.39c-.05.09-.16.12-.24.09l-.99-.4c-.21.16-.43.29-.67.39L14 13.83c-.01.1-.1.17-.2.17h-1.6c-.1 0-.18-.07-.2-.17l-.15-1.06c-.25-.1-.47-.23-.68-.39l-.99.4c-.09.03-.2 0-.25-.09l-.8-1.39c-.05-.08-.03-.19.05-.25l.84-.66c-.01-.13-.02-.26-.02-.39s.02-.27.04-.39l-.85-.66c-.08-.06-.1-.16-.05-.26l.8-1.38c.05-.09.15-.12.24-.09l1 .4c.2-.15.43-.29.67-.39L12 6.17c.02-.1.1-.17.2-.17h1.6c.1 0 .18.07.2.17l.15 1.06c.24.1.46.23.67.39l1-.4c.09-.03.2 0 .24.09l.8 1.38c.05.09.03.2-.05.26l-.85.66c.03.12.04.25.04.39z', more: 'M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z'};
+  var svg = function (d) { return '<svg class="ph-ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>'; };
+  var $ = function (id) { return document.getElementById(id); };
+  // Pacer: the reader rewrites its label when it starts or stops, so its icon is drawn again each time
+  var pc = $('b-pacer');
+  if (pc) { var paint = function () { var on = pc.getAttribute('aria-pressed') === 'true' || pc.textContent.indexOf('\u275A') >= 0, want = on ? 'pause' : 'pacer';
+      if (pc.dataset.ic === want && pc.querySelector('.ph-ic')) return; pc.dataset.ic = want; pc.innerHTML = svg(P[want]) + '<span>Pacer</span>'; };
+    paint(); new MutationObserver(paint).observe(pc, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed']}); }
+  var rc = $('b-recall'); if (rc) rc.innerHTML = svg(P.recall) + '<span>Recall</span>';
+  // More: its text becomes an icon and a label; the dot that marks something waiting stays as it is
+  var mo = $('ph-more');
+  if (mo) { [].slice.call(mo.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+    var lab = document.createElement('span'); lab.textContent = 'More'; mo.insertBefore(lab, mo.firstChild); mo.insertAdjacentHTML('afterbegin', svg(P.more)); }
 })();
 </script>
 <script type="text/plain" id="pdfjs-lib">/**
