@@ -94,7 +94,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 #ph-sheet .ph-row input[type=range]{flex:1;min-width:120px}
 #ph-sheet .ph-row select{max-width:100%;min-height:40px;font-size:16px;flex:1}
 #ph-sheet .ph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#ph-sheet .ph-grid .btn{min-height:48px;font-size:15px;justify-content:center;display:flex;align-items:center;gap:6px}
+#ph-sheet .ph-grid .btn{min-height:58px;font-size:15px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:8px 12px}
+#ph-sheet .ph-sub{display:block;font-size:12px;font-weight:400;line-height:1.25;color:var(--muted);white-space:normal}
 #ph-done{min-height:50px;font-size:16px}
 #m-forget{display:none !important}
 /* every reader window gets a close button that stays in view */
@@ -131,6 +132,19 @@ body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) 
 :root[data-theme="light"] .band{mix-blend-mode:multiply}
 :root[data-theme="dark"]{--bg:#121419;--paper:#1b1e27;--text:#e9e7e1;--muted:#a9adbb;--line:#2e3240;--accent:#8c9eff;--band:rgba(245,158,11,.25);--mark:#fbbf24;--good:#86efac;--warn:#f3c26b;--bad:#fca5a5;--orp:#f87171;--guide:rgba(248,113,113,.25);color-scheme:dark}
 :root[data-theme="dark"] .band{mix-blend-mode:normal}
+/* with the More sheet open, the reader's notices show at the top instead of over the sheet */
+body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) !important;bottom:auto !important}
+
+/* the page's words as real, invisible text over the picture (pdf.js text layer): iPhone's Speak Screen can read them, and they can be selected */
+.page .textLayer{position:absolute;text-align:initial;inset:0;overflow:clip;opacity:1;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:0;
+  --min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.page .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.page .textLayer > :not(.markedContent),.page .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.page .textLayer .markedContent{display:contents}
+.page .textLayer span[role="img"]{-webkit-user-select:none;user-select:none;cursor:default}
+.page .textLayer ::selection{background:rgba(61,90,254,.28)}
+.page .textLayer br::selection{background:transparent}
+.page .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;-webkit-user-select:none;user-select:none}
 </style>
 <script>try{var t=localStorage.getItem('mneme.theme');if(localStorage.getItem('mneme.skin')==='night')t='dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head><body>
@@ -236,6 +250,9 @@ body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) 
   document.body.appendChild(veil); document.body.appendChild(sh);
   ['b-map', 'b-review', 'b-base', 'b-sprint', 'b-stats', 'b-more'].forEach(function (id) { var b = $(id); if (b) { b.classList.remove('primary'); $('ph-tools').appendChild(b); } });
   if ($('b-more')) $('b-more').textContent = 'More options';
+  var SUB = {'b-map': 'Scan the chapter before you read', 'b-review': 'Recall the sections now due', 'b-base': 'Your natural speed, in 60 seconds',
+             'b-sprint': 'Race the clock, beat your last score', 'b-stats': 'Speed and understanding over time', 'b-more': 'Finish, switch book, recall pauses, help'};
+  Object.keys(SUB).forEach(function (id) { var b = $(id); if (!b) return; var s = document.createElement('small'); s.className = 'ph-sub'; s.textContent = SUB[id]; b.appendChild(s); });
   var lab = function (input) { var el = $(input); return el ? el.closest('label') : null; };
   if (lab('lvoice')) $('ph-voice').appendChild(lab('lvoice'));
   if (lab('lrate')) $('ph-rate').appendChild(lab('lrate'));
@@ -478,10 +495,20 @@ async function pump() {
       DRAWN.set(n, true); const d = pageEl(n), pg = await DOC.getPage(n), vp = pg.getViewport({scale: SCALE * (devicePixelRatio || 1)});
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
       try { await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise; } catch (e) { DRAWN.delete(n); continue; }
-      d.querySelectorAll('canvas,.ld').forEach(x => x.remove()); d.prepend(c); addLinks(pg, d);
-      if (DRAWN.size > 14) [...DRAWN.keys()].filter(k => Math.abs(k - vis) > 8).forEach(k => { DRAWN.delete(k); const el = pageEl(k); el.querySelectorAll('canvas').forEach(x => x.remove()); if (!el.querySelector('.ld')) el.insertAdjacentHTML('afterbegin', '<div class="ld">p. ' + k + '</div>'); });
+      d.querySelectorAll('canvas,.ld').forEach(x => x.remove()); d.prepend(c); addLinks(pg, d); addTextLayer(pg, d);
+      if (DRAWN.size > 14) [...DRAWN.keys()].filter(k => Math.abs(k - vis) > 8).forEach(k => { DRAWN.delete(k); const el = pageEl(k); el.querySelectorAll('canvas,.textLayer').forEach(x => x.remove()); if (!el.querySelector('.ld')) el.insertAdjacentHTML('afterbegin', '<div class="ld">p. ' + k + '</div>'); });
     }
   } finally { drawing = false; }
+}
+// the page's words as real, invisible text over the picture: iPhone's Speak Screen can read them, and they can be selected
+async function addTextLayer(pg, d) {
+  if (d.querySelector('.textLayer')) return;
+  try {
+    const vp = pg.getViewport({scale: SCALE}), tl = document.createElement('div'); tl.className = 'textLayer';
+    tl.style.setProperty('--total-scale-factor', SCALE); tl.style.setProperty('--scale-round-x', '1px'); tl.style.setProperty('--scale-round-y', '1px');
+    const c = d.querySelector('canvas'); if (c) c.after(tl); else d.prepend(tl);   // above the picture, below the page's own links
+    await new pdfjs.TextLayer({textContentSource: await pg.getTextContent(), container: tl, viewport: vp}).render();
+  } catch (e) { /* the picture still shows; only the text is missing */ }
 }
 // the PDF's own links (the Contents, the Index, cross-references): clickable areas over the drawn page
 const LINKS = new Map(); let LID = 0;
