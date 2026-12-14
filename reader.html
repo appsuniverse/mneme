@@ -125,7 +125,14 @@ body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) 
   #toast{bottom:calc(92px + env(safe-area-inset-bottom)) !important}
   #ph-sheet{max-height:92vh}
 }
+
+/* Appearance chosen in Mneme's Settings (Automatic follows the phone) */
+:root[data-theme="light"]{--bg:#eceae4;--paper:#fffdf9;--text:#1f2433;--muted:#5d6273;--line:#dcd8cd;--accent:#3d5afe;--band:rgba(255,214,102,.42);--mark:#f59e0b;--good:#15803d;--warn:#b45309;--bad:#b91c1c;--orp:#dc2626;--guide:rgba(220,38,38,.22);color-scheme:light}
+:root[data-theme="light"] .band{mix-blend-mode:multiply}
+:root[data-theme="dark"]{--bg:#121419;--paper:#1b1e27;--text:#e9e7e1;--muted:#a9adbb;--line:#2e3240;--accent:#8c9eff;--band:rgba(245,158,11,.25);--mark:#fbbf24;--good:#86efac;--warn:#f3c26b;--bad:#fca5a5;--orp:#f87171;--guide:rgba(248,113,113,.25);color-scheme:dark}
+:root[data-theme="dark"] .band{mix-blend-mode:normal}
 </style>
+<script>try{var t=localStorage.getItem('mneme.theme');if(localStorage.getItem('mneme.skin')==='night')t='dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head><body>
 <div class="top" id="top" hidden>
  <div class="r1">
