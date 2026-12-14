@@ -145,6 +145,13 @@ body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top
 .page .textLayer ::selection{background:rgba(61,90,254,.28)}
 .page .textLayer br::selection{background:transparent}
 .page .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;-webkit-user-select:none;user-select:none}
+
+/* update 5: Swift's play button shows its state; Continue reading aloud */
+#sw-play[data-state="paused"] { background: #17803f; border-color: #17803f; color: #fff; font-weight: 700; }
+#sw-play[data-state="playing"] { background: #e08a00; border-color: #e08a00; color: #1a1a1a; font-weight: 700; }
+#ph-resume { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); z-index: 60;
+  padding: 12px 20px; border-radius: 999px; border: 0; background: #17803f; color: #fff; font: 700 16px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+#ph-resume[hidden] { display: none; }
 </style>
 <script>try{var t=localStorage.getItem('mneme.theme');if(localStorage.getItem('mneme.skin')==='night')t='dark';if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head><body>
@@ -214,11 +221,13 @@ body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top
  <tr><td><kbd>B</kbd> <kbd>T</kbd></td><td>Baseline test, sprint</td></tr><tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>This help, close</td></tr></tbody></table>
  <p class="muted" style="margin-top:10px">Click a line on the page to start the pacer there. Swift mode reads the book's text only: tables, captions, headers, footers and images are skipped.</p><div class="row"><button class="btn primary" data-close>Done</button></div></div>
 <div class="toast" id="toast" hidden></div>
-<script id="phone-layer">/* ---- the phone layer: moves the reader's own controls (their handlers stay with them) ---- */
+<script id="phone-layer">/* update 5: the default voice only, so a voice chosen before is forgotten (before the reader reads its settings) */
+try { var _lk = 'reader.listen.v1', _ls = JSON.parse(localStorage.getItem(_lk) || '{}'); if (_ls.voice) { _ls.voice = ''; localStorage.setItem(_lk, JSON.stringify(_ls)); } } catch (e) {}
+/* ---- the phone layer: moves the reader's own controls (their handlers stay with them) ---- */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var top = $('top'), r1 = top.querySelector('.r1');
-  var back = top.querySelector('.back'); if (back) back.textContent = '\u2039 My books';
+  var back = top.querySelector('.back'); if (back) back.textContent = '\u2039 Books';
   if ($('clock')) r1.appendChild($('clock'));
   // Contents: the chapter list, one tap from the top bar (the phone's own picker opens)
   if ($('toc')) { var tb = document.createElement('label'); tb.id = 'ph-toc-btn'; tb.setAttribute('aria-label', 'Contents');
@@ -255,6 +264,7 @@ body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top
   Object.keys(SUB).forEach(function (id) { var b = $(id); if (!b) return; var s = document.createElement('small'); s.className = 'ph-sub'; s.textContent = SUB[id]; b.appendChild(s); });
   var lab = function (input) { var el = $(input); return el ? el.closest('label') : null; };
   if (lab('lvoice')) $('ph-voice').appendChild(lab('lvoice'));
+  if ($('ph-voice')) $('ph-voice').hidden = true;   // the iPhone's default voice only (update 5)
   if (lab('lrate')) $('ph-rate').appendChild(lab('lrate'));
   if (lab('pwpm')) $('ph-pacer').appendChild(lab('pwpm'));
   var open = function () { sh.hidden = false; veil.hidden = false; }, close = function () { sh.hidden = true; veil.hidden = true; };
@@ -280,6 +290,92 @@ body:has(#ph-sheet:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top
   setInterval(function () { var d = $('due'), dot = more.querySelector('.dot'); if (!d || !dot) return; dot.hidden = d.hidden; dot.textContent = d.textContent; }, 1000);
   // opened from Review: show the notes due once the book is ready
   if (/(?:^|[#&])review=1/.test(location.hash)) { var k = 0, t = setInterval(function () { var bt = $('bt'); if ((bt && bt.textContent.trim()) || ++k > 60) { clearInterval(t); if (bt && bt.textContent.trim() && $('b-review')) setTimeout(function () { $('b-review').click(); }, 600); } }, 300); }
+})();
+
+/* ---- reading aloud on an iPhone: sound even in Silent mode, a firmer start, and a hint when no voice starts ---- */
+(function () {
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';   // a tiny silent sound
+  var player = null, warned = false;
+  function hint(msg) { try { if (typeof toast === 'function') { toast(msg); return; } } catch (e) {} try { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6000); } catch (e) {} }
+  function reading() { var l = document.getElementById('b-listen'), v = document.getElementById('sw-voice');
+    return (l && l.getAttribute('aria-pressed') === 'true') || (v && v.getAttribute('aria-pressed') === 'true') || (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); }
+  // "playback" audio: the voice is heard even with the Silent switch on (the newer way, then the older one: a silent sound playing)
+  function playback() {
+    [window, window.parent].forEach(function (w) { try { if (w && w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'playback'; } catch (e) {} });
+    try { if (!player) { player = new Audio(SILENT); player.loop = true; player.setAttribute('playsinline', ''); player.preload = 'auto'; }
+          var p = player.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  setInterval(function () { if (player && !player.paused && !reading()) { try { player.pause(); } catch (e) {} } }, 3000);   // the silent sound stops when reading does
+  // on the tap that starts the voice: playback audio, a real (silent) utterance while the tap still counts, and the first-time reminder
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#b-listen, #sw-voice, #sw-play');
+    if (!b || !window.speechSynthesis) return;
+    playback();
+    try { var u = new SpeechSynthesisUtterance('.'); u.volume = 0; speechSynthesis.speak(u); } catch (er) {}
+    try { var n = +(localStorage.getItem('mneme.listenTips') || 0);
+      if (b.id === 'b-listen' && b.getAttribute('aria-pressed') !== 'true' && n < 2) { localStorage.setItem('mneme.listenTips', n + 1);
+        setTimeout(function () { hint('Reading aloud. Hear nothing? Turn the volume up, and make sure Silent mode is off.'); }, 600); } } catch (er) {}
+  }, true);
+  // if a voice never starts, say so once, with what to try
+  if (window.speechSynthesis && speechSynthesis.speak) {
+    var speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = function (u) {
+      try {
+        if (!warned && u && u.text && u.text.trim().length > 1 && u.volume !== 0) {
+          var began = false; u.addEventListener('start', function () { began = true; });
+          setTimeout(function () { if (!began && !warned && reading()) { warned = true;
+            hint('No voice started. Check the volume and Silent mode, then tap Listen again. Or use Speak Screen (in Settings, Accessibility, Read & Speak) and swipe down with two fingers.'); } }, 4000);
+        }
+      } catch (e) {}
+      return speak(u);
+    };
+  }
+})();
+
+
+/* ---- update 5: Swift's play button shows its state; the default voice; the screen kept awake while reading aloud; Continue on return ---- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Swift: a green Play when paused, an amber Pause when playing
+  var sp = $('sw-play');
+  // the reader keeps its state to itself (a module): Swift is playing while its context line is hidden
+  function swOpen() { var w = $('swift'); return !!(w && !w.hidden); }
+  function swOn() { var c = $('ctx'); return swOpen() && !!(c && c.hidden); }
+  function swVoiceOn() { var v = $('sw-voice'); return swOn() && !!(v && v.getAttribute('aria-pressed') === 'true'); }
+  function paint() { if (!sp) return; var on = swOn(), want = on ? 'playing' : 'paused';
+    if (sp.dataset.state !== want) { sp.dataset.state = want; sp.textContent = on ? '\u275A\u275A Pause' : '\u25B6 Play'; sp.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
+  setInterval(paint, 250); paint();
+  // the default voice: whatever the picker held is set back to it once the reader is ready
+  setTimeout(function () { var lv = $('lvoice'); if (lv && lv.value) { lv.value = ''; lv.dispatchEvent(new Event('change', {bubbles: true})); } }, 1500);
+  // reading aloud: Listen, or Swift with its voice
+  function listenOn() { var l = $('b-listen'); return !!(l && l.getAttribute('aria-pressed') === 'true'); }
+  function aloud() { return listenOn() || swVoiceOn(); }
+  // the screen stays awake while reading aloud (where the iPhone allows it); the lock ends by itself when the app is left
+  var lock = null, asking = false;
+  function wake(on) {
+    try {
+      if (on && !lock && !asking && navigator.wakeLock && document.visibilityState === 'visible') { asking = true;
+        navigator.wakeLock.request('screen').then(function (l) { lock = l; asking = false; l.addEventListener('release', function () { lock = null; }); }, function () { asking = false; }); }
+      else if (!on && lock) { lock.release(); lock = null; }
+    } catch (e) { asking = false; }
+  }
+  setInterval(function () { wake(aloud()); }, 1000);
+  // leaving the app stops the voice (iPhones allow no more); coming back offers Continue reading aloud, from your place
+  var was = '', btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ph-resume'; btn.hidden = true; btn.textContent = '\u25B6 Continue reading aloud';
+  document.body.appendChild(btn);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { was = listenOn() ? 'listen' : (swVoiceOn() ? 'swift' : ''); return; }
+    if (!was) return; var w = was; was = '';
+    setTimeout(function () { if (window.speechSynthesis && speechSynthesis.speaking && !speechSynthesis.paused) return;   // it carried on by itself
+      btn.dataset.mode = w; btn.hidden = false; }, 1200);
+  });
+  btn.addEventListener('click', function () {
+    btn.hidden = true;
+    // the reader's own buttons, tapped within this tap (the iPhone lets a voice start only from a tap)
+    try { if (btn.dataset.mode === 'swift') { var pl = $('sw-play'); if (pl) { if (swOn()) pl.click(); pl.click(); } }
+          else { var l = $('b-listen'); if (l) { if (listenOn()) l.click(); l.click(); } } } catch (e) {}
+  });
+  setInterval(function () { if (!btn.hidden && window.speechSynthesis && speechSynthesis.speaking && !speechSynthesis.paused) btn.hidden = true; }, 1000);
 })();
 </script>
 <script type="text/plain" id="pdfjs-lib">/**
