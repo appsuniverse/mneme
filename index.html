@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mneme">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eceae4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Mneme</title>
+<style>
+:root{--bg:#eceae4;--paper:#fffdf9;--text:#1f2433;--muted:#5d6273;--line:#dcd8cd;--soft:#ebe7de;--accent:#3d5afe;--on-accent:#ffffff;--good:#15803d;--warn:#b45309;--bad:#b91c1c;--cover:#f3f1ec;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#121419;--paper:#1b1e27;--text:#e9e7e1;--muted:#a9adbb;--line:#2e3240;--soft:#262a35;--accent:#8c9eff;--on-accent:#121419;--good:#86efac;--warn:#f3c26b;--bad:#fca5a5;--cover:#232733;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:400 15px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+#app{min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header.bar{padding:20px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.bar h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+header.bar p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.add{flex-shrink:0;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--accent);color:var(--on-accent);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.view{flex:1;padding:6px 20px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
+h2.sec{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.hero{padding:14px;display:flex;gap:14px;width:100%;text-align:left}
+.cov{flex-shrink:0;border-radius:6px;border:1px solid var(--line);background:var(--cover);object-fit:cover;display:block}
+.cov.big{width:76px;height:100px}.cov.sm{width:44px;height:58px;border-radius:4px}
+.meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.t{font-size:16px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.a,.m{font-size:13px;color:var(--muted)}
+.m{font-size:12px}
+.barx{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.barx i{display:block;height:6px;background:var(--accent)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.go{font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:12px 14px;border:0;border-bottom:1px solid var(--soft);background:none;width:100%;text-align:left;min-height:64px}
+.item:last-child{border-bottom:0}
+.item .t{font-size:15px}
+.item .st{font-size:12px;color:var(--muted);white-space:nowrap}
+.item.done .t{color:var(--muted)}
+.info{flex-shrink:0;width:44px;height:44px;border:0;background:none;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.tick{flex-shrink:0}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:10px 4px}
+.empty h2{margin:0;font-size:22px}
+.empty p{margin:0;color:var(--muted);max-width:300px;line-height:1.5}
+.wide{width:100%;max-width:330px;height:52px;border:0;border-radius:26px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center}
+.points{width:100%;max-width:330px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.points div{display:flex;gap:10px;font-size:14px;line-height:1.45}
+.link{background:none;border:0;color:var(--accent);font-weight:600;min-height:44px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;min-height:48px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+.rows .r{min-height:48px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--soft);font-size:14px}
+.rows .r:last-child{border-bottom:0}.rows .r span:last-child{color:var(--muted);text-align:right}
+.btn{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:15px;padding:0 14px}
+.btn.pri{border:0;background:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.note{font-size:12px;line-height:1.45;color:var(--muted);text-align:center;margin:0}
+#reader{position:fixed;inset:0;z-index:20;background:var(--bg)}
+#reader iframe{width:100%;height:100%;border:0;display:block}
+.veil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.2);padding:8px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line)}
+.head{display:flex;gap:14px;align-items:center}
+.head h3{margin:0;font-size:20px;line-height:1.25}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tiles div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tiles b{font-size:17px}.tiles span{font-size:11px;color:var(--muted)}
+.dlg{position:fixed;z-index:41;left:16px;right:16px;top:50%;transform:translateY(-50%);background:var(--paper);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-size:18px}.dlg p{margin:0;color:var(--muted);line-height:1.45}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:50;background:var(--text);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;text-align:center}
+#busy{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:24px}
+#busy div{background:var(--paper);border-radius:18px;padding:20px;max-width:320px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div><h1 id="h1">My books</h1><p id="sub"></p></div>
+    <label class="add" id="addbtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add books<input type="file" id="files" accept="application/pdf,.pdf" multiple hidden></label>
+  </header>
+  <main class="view" id="v-books"></main>
+  <main class="view" id="v-review" hidden></main>
+  <main class="view" id="v-settings" hidden></main>
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="books" aria-current="page"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4h5v14H4zM11 4h7v14h-7z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>My books</button>
+    <button data-tab="review"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4a7 7 0 1 1-6.6 4.7M4 3v5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="revtab">Review</span></button>
+    <button data-tab="settings"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2.1 2.1M14.9 14.9L17 17M5 17l2.1-2.1M14.9 7.1L17 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Settings</button>
+  </nav>
+</div>
+<div id="reader" hidden><iframe id="rdr" title="Reader"></iframe></div>
+<div class="veil" id="veil" hidden></div>
+<section class="sheet" id="sheet" hidden aria-label="About this book"></section>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="busy" hidden><div><b id="busyt">Adding books…</b><span class="m" id="busym"></span></div></div>
+<input type="file" id="restore" accept="application/json,.json" hidden>
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const RKEY = 'library.reading.v1', SKEY = n => 'reader.' + n + '.v1', LISTEN = 'reader.listen.v1';
+const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); };
+const fmtMin = m => !m ? '' : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : `${m} min`;
+const fmtDay = ts => new Date(ts).toLocaleDateString(undefined, {day: 'numeric', month: 'long'});
+const mb = b => (b / 1048576).toFixed(1) + ' MB';
+/* ---- storage on the phone: the PDFs (shared with the reader) and what the shelf knows of each ---- */
+const opendb = (name, store) => new Promise((res, rej) => { const q = indexedDB.open(name, 1); q.onupgradeneeded = () => q.result.createObjectStore(store); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+async function tx(name, store, mode, fn) { const db = await opendb(name, store); return new Promise((res, rej) => { const t = db.transaction(store, mode), st = t.objectStore(store); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); }
+const PDFS = ['library-reader', 'pdfs'], META = ['my-books', 'meta'];
+const putPdf = (n, b) => tx(...PDFS, 'readwrite', s => s.put(b, n)), delPdf = n => tx(...PDFS, 'readwrite', s => s.delete(n)), pdfNames = () => tx(...PDFS, 'readonly', s => s.getAllKeys());
+const putMeta = (n, m) => tx(...META, 'readwrite', s => s.put(m, n)), delMeta = n => tx(...META, 'readwrite', s => s.delete(n));
+const allMeta = async () => { const ks = await tx(...META, 'readonly', s => s.getAllKeys()), vs = await tx(...META, 'readonly', s => s.getAll()); return ks.map((k, i) => Object.assign({file: k}, vs[i])); };
+/* ---- reading data the reader keeps (place, notes, recall, finished) ---- */
+const R = () => { try { return Object.assign({fav: [], notes: {}, opened: {}, finished: {}, queued: {}}, JSON.parse(localStorage.getItem(RKEY) || '{}')); } catch (e) { return {fav: [], notes: {}, opened: {}, finished: {}, queued: {}}; } };
+const saveR = r => { r.savedAt = Date.now(); localStorage.setItem(RKEY, JSON.stringify(r)); };
+const ST = n => { try { return JSON.parse(localStorage.getItem(SKEY(n)) || '{}'); } catch (e) { return {}; } };
+function state(b) {
+  const r = R(), note = r.notes[b.file] || '', st = ST(b.file), m = /p\. (\d+) of (\d+) \((\d+)%\)/.exec(note);
+  const recall = Object.values(st.recall || {}), due = recall.filter(x => x.due && x.due <= Date.now()).length;
+  const pct = m ? +m[3] : 0, page = m ? +m[1] : 0, chap = note.includes(' · ') ? note.split(' · ')[0] : '';
+  return {pct, page, chap, opened: r.opened[b.file] || 0, finished: r.finished[b.file] || 0, notes: recall.length, due, left: b.minutes ? Math.round(b.minutes * (100 - pct) / 100) : 0};
+}
+/* ---- PDF.js: the copy built into the reader page, loaded once ---- */
+let PDFJS = null;
+async function pdfjs() {
+  if (PDFJS) return PDFJS;
+  const html = await (await fetch('reader.html')).text(), d = new DOMParser().parseFromString(html, 'text/html');
+  const url = id => URL.createObjectURL(new Blob([d.getElementById(id).textContent], {type: 'text/javascript'}));
+  PDFJS = await import(url('pdfjs-lib'));
+  // the worker is kept base64-encoded in the reader page, as the reader itself reads it
+  const wtext = new TextDecoder().decode(Uint8Array.from(atob(d.getElementById('pdfjs-worker').textContent.trim()), c => c.charCodeAt(0)));
+  PDFJS.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wtext], {type: 'text/javascript'}));
+  return PDFJS;
+}
+/* ---- what a PDF says about itself: title, author, cover, At a Glance ---- */
+async function describe(file) {
+  const lib = await pdfjs(), doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  const info = (await doc.getMetadata().catch(() => ({}))).info || {};
+  let title = (info.Title || file.name.replace(/\.pdf$/i, '')).trim(), sub = '';
+  const k = title.indexOf('\u2014'); if (k > 0) { sub = title.slice(k + 1).trim(); title = title.slice(0, k).trim(); }
+  const out = {title, sub, authors: (info.Author || '').trim(), pages: doc.numPages, size: file.size, added: Date.now(), chapters: 0, minutes: 0, figures: 0, tables: 0};
+  try {   // page 2 is the book's At a Glance: values, then their labels
+    if (doc.numPages >= 2) {
+      const tc = await (await doc.getPage(2)).getTextContent(), w = tc.items.map(i => i.str.trim()).filter(Boolean);
+      if (w.some(x => /^at a glance$/i.test(x))) {
+        // each figure's label follows its value ("162", "PAGES", "11", "CHAPTERS", …); some tools list the values first
+        const L = ['PAGES', 'CHAPTERS', 'READING TIME', 'FIGURES', 'TABLES'], val = {};
+        const at = w.map((x, j) => L.includes(x) ? j : -1).filter(j => j >= 0);
+        const paired = at.length > 1 && at.every((j, k) => k === 0 || j - at[k - 1] === 2);
+        if (paired) at.forEach(j => val[w[j]] = w[j - 1] || '');
+        else if (at.length) { const vals = w.slice(at[0] - at.length, at[0]); at.forEach((j, k) => val[w[j]] = vals[k] || ''); }
+        for (const [l, v] of Object.entries(val)) {
+          if (l === 'READING TIME') { const h = /(\d+)\s*h/.exec(v), mi = /(\d+)\s*min/.exec(v); out.minutes = (h ? +h[1] * 60 : 0) + (mi ? +mi[1] : 0); }
+          else if (l !== 'PAGES') out[{CHAPTERS: 'chapters', FIGURES: 'figures', TABLES: 'tables'}[l]] = parseInt(v) || 0;
+        }
+      }
+    }
+  } catch (e) { /* no At a Glance */ }
+  try {   // the cover: page 1, small
+    const pg = await doc.getPage(1), v0 = pg.getViewport({scale: 1}), sc = 220 / v0.width, v = pg.getViewport({scale: sc});
+    const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    await pg.render({canvasContext: c.getContext('2d'), viewport: v}).promise; out.cover = c.toDataURL('image/jpeg', 0.82);
+  } catch (e) { /* no cover */ }
+  doc.destroy && doc.destroy();
+  return out;
+}
+/* ---- adding books ---- */
+async function addFiles(list) {
+  const pdfs = [...list].filter(f => /\.pdf$/i.test(f.name)); if (!pdfs.length) { toast('Choose PDF files.'); return; }
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* best effort */ }
+  $('busy').hidden = false; let ok = 0, failed = [];
+  for (const [i, f] of pdfs.entries()) {
+    $('busyt').textContent = `Adding ${pdfs.length > 1 ? 'books' : 'the book'}… ${i + 1} of ${pdfs.length}`; $('busym').textContent = f.name;
+    try { const m = await describe(f); await putPdf(f.name, f); await putMeta(f.name, m); ok++; }
+    catch (e) { failed.push(f.name + ': ' + (e && e.message || e)); console.error(e); }
+  }
+  $('busy').hidden = true; $('files').value = '';
+  toast(`${ok} book${ok === 1 ? '' : 's'} added.` + (failed.length ? ` ${failed.length} couldn\u2019t be added: ${failed[0].split(': ').slice(1).join(': ') || 'unknown reason'}` : ''));
+  render();
+}
+$('files').addEventListener('change', e => addFiles(e.target.files));
+/* ---- My books ---- */
+let BOOKS = [];
+const cover = (b, cls) => b.cover ? `<img class="cov ${cls}" src="${b.cover}" alt="">` : `<div class="cov ${cls}"></div>`;
+async function render() {
+  BOOKS = await allMeta(); const S = Object.fromEntries(BOOKS.map(b => [b.file, state(b)]));
+  const n = BOOKS.length, dueAll = BOOKS.reduce((s, b) => s + S[b.file].due, 0);
+  $('sub').textContent = n ? `${n} book${n === 1 ? '' : 's'} on this phone \u00b7 reads offline` : 'reads offline';
+  $('revtab').textContent = dueAll ? `Review \u00b7 ${dueAll} due` : 'Review';
+  const reading = BOOKS.filter(b => S[b.file].opened && !S[b.file].finished).sort((a, c) => S[c.file].opened - S[a.file].opened);
+  const next = BOOKS.filter(b => !S[b.file].opened && !S[b.file].finished).sort((a, c) => a.added - c.added);
+  const done = BOOKS.filter(b => S[b.file].finished).sort((a, c) => S[c.file].finished - S[a.file].finished);
+  const row = (b, kind) => { const s = S[b.file];
+    const st = kind === 'done' ? `Finished ${fmtDay(s.finished)}${s.notes ? ' \u00b7 ' + s.notes + ' note' + (s.notes > 1 ? 's' : '') : ''}` : kind === 'next' ? `${esc(b.authors)}${b.minutes ? ' \u00b7 ' + fmtMin(b.minutes) : ''}` : `${s.pct}% \u00b7 ${esc(s.chap || 'page ' + s.page)}`;
+    return `<div class="item ${kind === 'done' ? 'done' : ''}"><button class="item" style="padding:0;border:0;min-height:0;flex:1" data-open="${esc(b.file)}">${cover(b, 'sm')}<div class="meta"><div class="t">${esc(b.title)}</div><div class="m">${st}</div></div></button>${kind === 'done' ? '<svg class="tick" width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Finished"><circle cx="11" cy="11" r="10" fill="var(--good)"/><path d="M6.5 11.2l3 3 6-6.4" stroke="var(--paper)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<button class="info" data-info="${esc(b.file)}" aria-label="About ${esc(b.title)}"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M11 10v5M11 7v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`; };
+  let h = '';
+  if (!n) {
+    h = `<div class="empty"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect x="18" y="14" width="44" height="60" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect x="30" y="22" width="44" height="60" rx="5" fill="var(--paper)" stroke="var(--text)" stroke-width="2"/><path d="M38 36h28M38 44h28M38 52h18" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/><circle cx="72" cy="72" r="14" fill="var(--accent)"/><path d="M72 65v14M65 72h14" stroke="var(--on-accent)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h2>Add the books you want to read</h2><p>Choose PDFs from Files. Each one is kept inside this app, on this phone, and opens without the internet.</p>
+      <label class="wide">Choose PDFs from Files<input type="file" accept="application/pdf,.pdf" multiple hidden data-add></label>
+      <div class="card points"><div><span aria-hidden="true">\u2713</span><span>Your place, progress, notes and recall history are remembered for each book.</span></div><div><span aria-hidden="true">\u2713</span><span>Remove a book when you are done to free space; its reading data goes with it.</span></div><div><span aria-hidden="true">\u2713</span><span>Nothing is uploaded: your books never leave the phone.</span></div></div>
+      <button class="link" data-restore>Restore reading data from a backup</button></div>`;
+  } else {
+    if (reading.length) { const b = reading[0], s = S[b.file];
+      h += `<section><h2 class="sec">Continue reading</h2><div class="card"><button class="hero" style="border:0;background:none" data-open="${esc(b.file)}">${cover(b, 'big')}<div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.authors)}</div><div class="m">${esc(s.chap ? s.chap + ' \u00b7 ' : '')}page ${s.page} of ${b.pages}</div><div class="barx"><i style="width:${s.pct}%"></i></div><div class="row2"><span class="m">${s.pct}%${s.left ? ' \u00b7 about ' + fmtMin(s.left) + ' left' : ''}</span><span class="go">Continue</span></div></div></button></div></section>`;
+      if (reading.length > 1) h += `<section><h2 class="sec">Also reading</h2><div class="card list">${reading.slice(1).map(b => row(b, 'reading')).join('')}</div></section>`; }
+    if (next.length) h += `<section><h2 class="sec">Up next</h2><div class="card list">${next.map(b => row(b, 'next')).join('')}</div></section>`;
+    if (done.length) h += `<section><h2 class="sec">Finished</h2><div class="card list">${done.map(b => row(b, 'done')).join('')}</div></section>`;
+  }
+  $('v-books').innerHTML = h;
+  // Review
+  const due = BOOKS.filter(b => S[b.file].due).sort((a, c) => S[c.file].due - S[a.file].due);
+  $('v-review').innerHTML = due.length ? `<section><h2 class="sec">Notes due for review</h2><div class="card list">${due.map(b => `<div class="item"><button class="item" style="padding:0;border:0;min-height:0;flex:1" data-review="${esc(b.file)}">${cover(b, 'sm')}<div class="meta"><div class="t">${esc(b.title)}</div><div class="m">${S[b.file].due} section${S[b.file].due > 1 ? 's' : ''} to recall again</div></div></button></div>`).join('')}</div></section><p class="note">Say the main points first, then reveal your notes. Your answer sets when each comes back.</p>`
+    : `<div class="empty"><h2>Nothing due</h2><p>When you recall a section, it comes back here on the day you should review it.</p></div>`;
+  renderSettings();
+}
+/* ---- opening a book in the reader ---- */
+function openBook(file, review) {
+  const f = $('rdr'); f.dataset.book = file; f.src = 'reader.html#book=' + encodeURIComponent(file) + (review ? '&review=1' : '');
+  $('reader').hidden = false; $('app').hidden = true;
+}
+window.__closeReader = () => { $('reader').hidden = true; $('app').hidden = false; $('rdr').src = 'about:blank'; render(); };
+/* ---- About this book ---- */
+const closeSheet = () => { $('sheet').hidden = true; $('veil').hidden = true; };
+$('veil').addEventListener('click', () => { closeSheet(); $('dlg').hidden = true; });
+function details(file) {
+  const b = BOOKS.find(x => x.file === file); if (!b) return; const s = state(b);
+  const tile = (v, l) => v ? `<div><b>${v}</b><span>${l}</span></div>` : '';
+  $('sheet').innerHTML = `<div class="grab"></div><div class="head">${cover(b, 'big')}<div class="meta"><h3>${esc(b.title)}</h3><span class="a">${esc(b.authors)}</span><span class="a">${mb(b.size)} on this phone</span></div></div>
+    <div class="tiles">${tile(b.pages, 'pages')}${tile(b.chapters, 'chapters')}${tile(b.minutes ? (b.minutes >= 60 ? Math.round(b.minutes / 60) + ' h' : b.minutes + ' min') : '', 'to read')}${tile(b.figures, 'figures')}</div>
+    <div class="card rows"><div class="r"><span>Progress</span><span>${s.finished ? 'Finished ' + fmtDay(s.finished) : s.opened ? s.pct + '% \u00b7 page ' + s.page : 'Not started'}</span></div><div class="r"><span>Added to this phone</span><span>${fmtDay(b.added)}</span></div><div class="r"><span>Last opened</span><span>${s.opened ? fmtDay(s.opened) : '\u2014'}</span></div><div class="r"><span>Sections recalled</span><span>${s.notes}${s.due ? ' \u00b7 ' + s.due + ' due for review' : ''}</span></div></div>
+    <button class="btn pri" data-open="${esc(file)}">${s.opened && !s.finished ? 'Continue reading' : s.finished ? 'Read again' : 'Start reading'}</button>
+    <button class="btn" data-finish="${esc(file)}">${s.finished ? 'Mark as not finished' : 'Mark this book finished'}</button>
+    <button class="btn" data-backup="${esc(file)}">Back up reading data</button>
+    <button class="btn danger" data-remove="${esc(file)}">Remove from this phone</button>
+    <p class="note">Removing deletes the PDF and its place, notes and recall history from this phone. Back up first to keep them.</p>`;
+  $('sheet').hidden = false; $('veil').hidden = false;
+}
+function ask({title, text, yes, danger}) { return new Promise(res => { const d = $('dlg');
+  d.innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="two"><button class="btn" data-a="0">Cancel</button><button class="btn ${danger ? 'danger' : 'pri'}" data-a="1">${esc(yes)}</button></div>`;
+  d.hidden = false; $('veil').hidden = false; d.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; d.hidden = true; if ($('sheet').hidden) $('veil').hidden = true; res(a.dataset.a === '1'); }; }); }
+async function remove(file) {
+  const b = BOOKS.find(x => x.file === file); if (!b) return;
+  if (!await ask({title: 'Remove this book from your phone?', text: `\u201c${b.title}\u201d and its place, notes and recall history are deleted from this phone. To keep them, back up first.`, yes: 'Remove', danger: true})) return;
+  await delPdf(file); await delMeta(file); localStorage.removeItem(SKEY(file));
+  const r = R(); ['notes', 'opened', 'finished', 'queued'].forEach(k => { if (r[k]) delete r[k][file]; }); r.fav = (r.fav || []).filter(f => f !== file); saveR(r);
+  closeSheet(); toast(`\u201c${b.title}\u201d removed.`); render();
+}
+function toggleFinished(file) { const r = R(); if (r.finished[file]) delete r.finished[file]; else { r.finished[file] = Date.now(); r.fav = (r.fav || []).filter(f => f !== file); if (!r.opened[file]) r.opened[file] = Date.now(); } saveR(r); closeSheet(); render(); toast(r.finished[file] ? 'Marked finished. Congratulations!' : 'Moved back to your reading.'); }
+/* ---- backups of reading data (never the PDFs) ---- */
+function snapshot(files) {
+  const r = R(), out = {kind: 'my-books-reading-data', v: 1, at: new Date().toISOString(), listen: localStorage.getItem(LISTEN), books: {}};
+  for (const f of files) out.books[f] = {state: localStorage.getItem(SKEY(f)), note: r.notes[f] || null, opened: r.opened[f] || null, finished: r.finished[f] || null, still: (r.fav || []).includes(f)};
+  return out;
+}
+async function saveBackup(files, label) {
+  const json = JSON.stringify(snapshot(files), null, 1), name = `Mneme reading data ${label} ${new Date().toISOString().slice(0, 10)}.json`, file = new File([json], name, {type: 'application/json'});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Backup saved: ' + name);
+}
+$('restore').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (d.kind !== 'my-books-reading-data' && d.kind !== 'library-reading-data') throw new Error('not a backup');
+    const r = R(); let n = 0;
+    for (const [file, x] of Object.entries(d.books || {})) { if (x.state) localStorage.setItem(SKEY(file), x.state); if (x.note) r.notes[file] = x.note; if (x.opened) r.opened[file] = x.opened; if (x.finished) r.finished[file] = x.finished; if (x.still && !(r.fav || []).includes(file)) (r.fav = r.fav || []).push(file); n++; }
+    if (d.listen) localStorage.setItem(LISTEN, d.listen); saveR(r); toast(`Reading data restored for ${n} book${n === 1 ? '' : 's'}.`); render();
+  } catch (err) { toast('That file isn\u2019t a Mneme backup.'); }
+});
+/* ---- Settings ---- */
+async function renderSettings() {
+  let used = '', kept = '';
+  try { const e = await navigator.storage.estimate(); used = `${mb(e.usage || 0)} used${e.quota ? ' of about ' + Math.round(e.quota / 1073741824) + ' GB this app may use' : ''}`; } catch (e) { used = 'unknown'; }
+  try { kept = navigator.storage && navigator.storage.persisted ? ((await navigator.storage.persisted()) ? 'Yes' : 'Not yet') : 'Not available'; } catch (e) { kept = 'Not available'; }
+  $('v-settings').innerHTML = `<section><h2 class="sec">This phone</h2><div class="card rows"><div class="r"><span>Books</span><span>${BOOKS.length}</span></div><div class="r"><span>Storage</span><span>${used}</span></div><div class="r"><span>Kept when space runs low</span><span>${kept}</span></div></div></section>
+    <section style="display:flex;flex-direction:column;gap:10px"><h2 class="sec" style="margin:0">Reading data</h2>
+      <button class="btn" data-backupall>Back up reading data for all books</button><button class="btn" data-restore>Restore from a backup</button>
+      <p class="note">Backups hold your places, notes, recall history and finished books, never the PDFs.</p></section>
+    <section><h2 class="sec">How it works</h2><div class="card" style="padding:14px;font-size:14px;line-height:1.5;color:var(--muted)">Add PDFs with <b>Add books</b>. They stay inside this app on this phone and open offline. Open a book to read with Listen, the Pacer, Swift mode, Recall, the Chapter map, Sprints and your Baseline. Remove a book from its \u24d8 details when you are done.</div></section>`;
+}
+/* ---- one click handler for the whole app ---- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-open],[data-info],[data-review],[data-finish],[data-backup],[data-remove],[data-backupall],[data-restore],[data-tab]'); if (!t) return;
+  if (t.dataset.tab) { document.querySelectorAll('nav.tabs button').forEach(b => b.toggleAttribute('aria-current', b === t)); if (t === document.querySelector('[data-tab="books"]')) t.setAttribute('aria-current', 'page'); else t.setAttribute('aria-current', 'page');
+    ['books', 'review', 'settings'].forEach(k => $('v-' + k).hidden = k !== t.dataset.tab); $('h1').textContent = {books: 'My books', review: 'Review', settings: 'Settings'}[t.dataset.tab]; $('addbtn').hidden = t.dataset.tab !== 'books'; window.scrollTo(0, 0); return; }
+  if (t.dataset.open != null) { closeSheet(); openBook(t.dataset.open); return; }
+  if (t.dataset.review != null) { openBook(t.dataset.review, true); return; }
+  if (t.dataset.info != null) { details(t.dataset.info); return; }
+  if (t.dataset.finish != null) { toggleFinished(t.dataset.finish); return; }
+  if (t.dataset.backup != null) { const b = BOOKS.find(x => x.file === t.dataset.backup); saveBackup([t.dataset.backup], b ? b.title.slice(0, 40) : 'book'); return; }
+  if (t.dataset.backupall != null) { saveBackup(BOOKS.map(b => b.file), 'all books'); return; }
+  if (t.dataset.remove != null) { remove(t.dataset.remove); return; }
+  if (t.dataset.restore != null) { $('restore').click(); return; }
+});
+document.addEventListener('change', e => { if (e.target.matches('[data-add]')) addFiles(e.target.files); });
+/* ---- a book's PDF went missing (cleared by the phone): say so in its row ---- */
+render().then(async () => { try { const have = new Set(await pdfNames()), gone = BOOKS.filter(b => !have.has(b.file)); if (gone.length) toast(`${gone.length} book${gone.length === 1 ? '\u2019s PDF is' : 's\u2019 PDFs are'} missing from this phone; add ${gone.length === 1 ? 'it' : 'them'} again.`); } catch (e) { /* fine */ } });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
