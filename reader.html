@@ -60,48 +60,71 @@ button,select,input,textarea{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--text);color:var(--paper);padding:9px 16px;border-radius:999px;font:600 13.5px Inter,Arial,sans-serif;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 [hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:640px){.r1,.r2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.r1::-webkit-scrollbar,.r2::-webkit-scrollbar{display:none}.ttl{display:none}.btn,select,.r2 label{flex:none}#pages{padding:10px 4px 100px}}
-</style><style id="phone">/* ---- the phone layer: a slim top bar, the tools in a bottom bar and a "More" sheet ---- */
-.top .r1{flex-wrap:nowrap;padding:6px 8px;gap:6px}
+</style><style id="phone">/* ---- the phone layer: a slim top bar, a page bar, the tools in a bottom bar and a "More" sheet ---- */
+.top .r1{flex-wrap:nowrap;padding:6px calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));gap:6px}
 .top .r2{display:none}
 .back{font-size:15px;font-weight:600;padding:10px 4px;white-space:nowrap;text-decoration:none}
 .ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .ttl #bt{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .ttl #where{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
 #clock{font-size:12px;color:var(--muted);white-space:nowrap}
-#pages{padding:10px 4px calc(96px + env(safe-area-inset-bottom))}
-#ph-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
+#ph-toc-btn{position:relative;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+#ph-toc-btn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+#pages{padding:10px calc(4px + env(safe-area-inset-right)) calc(132px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
+/* the bottom bar: Listen, Pacer, Swift, Recall, More */
+#ph-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--paper);border-top:1px solid var(--line);padding:4px calc(4px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left))}
 #ph-bar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:none;font:600 12px/1.2 system-ui,-apple-system,sans-serif;color:var(--text);padding:2px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ph-bar .btn[aria-pressed="true"]{background:var(--band);color:var(--warn)}
 #ph-more{position:relative}
 #ph-more .dot{position:absolute;top:8px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px}
+/* the page bar: previous, a slider across the whole book, the page number, next */
+#ph-pages{position:fixed;left:0;right:0;bottom:calc(65px + env(safe-area-inset-bottom));z-index:29;display:flex;align-items:center;gap:8px;padding:6px calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--line)}
+#ph-pages .btn{flex-shrink:0;min-width:44px;min-height:40px;font-size:20px;line-height:1;padding:0 8px}
+#ph-pages input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:30px}
+#ph-pages .pnum{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+#ph-pages #pgin{width:54px;min-height:34px;text-align:center;font-size:16px}
+/* the More sheet */
 #ph-veil{position:fixed;inset:0;z-index:38;background:rgba(0,0,0,.35)}
-#ph-sheet{position:fixed;left:0;right:0;bottom:0;z-index:39;max-height:82vh;overflow:auto;background:var(--paper);color:var(--text);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);padding:8px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#ph-sheet{position:fixed;left:0;right:0;bottom:0;z-index:39;max-height:82vh;overflow:auto;background:var(--paper);color:var(--text);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);padding:8px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
 #ph-sheet .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line)}
 #ph-sheet h3{margin:0;font-size:18px}
+#ph-sheet h4{margin:6px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #ph-sheet .ph-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;min-height:44px}
 #ph-sheet .ph-row label{display:flex;align-items:center;gap:8px;flex:1;justify-content:space-between;color:var(--text)}
 #ph-sheet .ph-row input[type=range]{flex:1;min-width:120px}
-#ph-sheet .ph-row select{max-width:100%;min-height:40px;font-size:15px;flex:1}
-#ph-sheet .pg{display:flex;align-items:center;gap:8px;font-size:15px}
-#ph-sheet .pg .btn{min-width:44px;min-height:44px}
-#ph-sheet #pgin{width:64px;min-height:36px;font-size:16px;text-align:center}
+#ph-sheet .ph-row select{max-width:100%;min-height:40px;font-size:16px;flex:1}
 #ph-sheet .ph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #ph-sheet .ph-grid .btn{min-height:48px;font-size:15px;justify-content:center;display:flex;align-items:center;gap:6px}
 #ph-done{min-height:50px;font-size:16px}
 #m-forget{display:none !important}
-/* Swift mode has its own controls at the bottom: the phone toolbar steps aside while it is open */
-body:has(#swift:not([hidden])) #ph-bar{display:none}
-.sw-bar{padding-bottom:calc(22px + env(safe-area-inset-bottom)) !important}
-body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) !important;bottom:auto !important}
-
-/* Swift mode on a phone: no keyboard hints or full screen, bigger controls that wrap */
+/* every reader window gets a close button that stays in view */
+.dlg .ph-x{position:sticky;top:0;float:right;margin:-4px -4px 6px 10px;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--text);font-size:17px;line-height:1;z-index:2;cursor:pointer}
+.dlg{width:calc(100% - 16px);max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* Swift mode on a phone: no keyboard hints or full screen, bigger controls that wrap, an Exit at the top */
 #sw-hint,#sw-fs{display:none !important}
 .sw-bar .pill{flex-wrap:wrap;justify-content:center;gap:8px}
 .sw-bar .pill button,.sw-bar .pill select{min-height:44px;font-size:15px}
-.dlg{width:calc(100% - 16px)}
-
-/* the reader's notices sit above the bottom bar */
-#toast{bottom:calc(84px + env(safe-area-inset-bottom)) !important;left:12px !important;right:12px !important;transform:none !important;max-width:none !important}
+#ph-swx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:5;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--text);font:600 15px system-ui,-apple-system,sans-serif}
+/* Swift has its own controls at the bottom: the phone bars step aside while it is open */
+body:has(#swift:not([hidden])) #ph-bar,body:has(#swift:not([hidden])) #ph-pages{display:none}
+.sw-bar{padding-bottom:calc(22px + env(safe-area-inset-bottom)) !important}
+/* the reader's notices sit above the bars, or at the top in Swift */
+#toast{bottom:calc(128px + env(safe-area-inset-bottom)) !important;left:12px !important;right:12px !important;transform:none !important;max-width:none !important}
+body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) !important;bottom:auto !important}
+/* turned sideways: slimmer bars, so the page gets the short screen */
+@media (orientation:landscape) and (max-height:540px){
+  .top .r1{padding-top:2px;padding-bottom:2px}
+  .back{padding:6px 4px}
+  #ph-toc-btn{height:36px}
+  #ph-bar{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+  #ph-bar .btn{min-height:38px;flex-direction:row;gap:6px;font-size:12px}
+  #ph-pages{bottom:calc(43px + env(safe-area-inset-bottom));padding-top:3px;padding-bottom:3px}
+  #ph-pages .btn{min-height:32px}
+  #ph-pages #pgin{min-height:28px}
+  #pages{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom)) !important}
+  #ph-sheet{max-height:92vh}
+}
 </style>
 </head><body>
 <div class="top" id="top" hidden>
@@ -176,39 +199,57 @@ body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) 
   var top = $('top'), r1 = top.querySelector('.r1');
   var back = top.querySelector('.back'); if (back) back.textContent = '\u2039 My books';
   if ($('clock')) r1.appendChild($('clock'));
+  // Contents: the chapter list, one tap from the top bar (the phone's own picker opens)
+  if ($('toc')) { var tb = document.createElement('label'); tb.id = 'ph-toc-btn'; tb.setAttribute('aria-label', 'Contents');
+    tb.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    tb.appendChild($('toc')); r1.appendChild(tb); }
+  // the page bar: previous, a slider across the whole book, the page number, next
+  var pb = document.createElement('div'); pb.id = 'ph-pages'; pb.setAttribute('aria-label', 'Pages');
+  var prev = $('prev'), next = $('next'), pgin = $('pgin'), pgn = $('pgn');
+  var slider = document.createElement('input'); slider.type = 'range'; slider.min = 1; slider.max = 1; slider.value = 1; slider.setAttribute('aria-label', 'Go to page');
+  var num = document.createElement('span'); num.className = 'pnum';
+  if (pgin) num.appendChild(pgin); num.appendChild(document.createTextNode('/')); if (pgn) num.appendChild(pgn);
+  if (prev) pb.appendChild(prev); pb.appendChild(slider); pb.appendChild(num); if (next) pb.appendChild(next);
+  var dragging = false;
+  slider.addEventListener('input', function () { dragging = true; if (pgin) pgin.value = slider.value; });
+  slider.addEventListener('change', function () { dragging = false; if (pgin) { pgin.value = slider.value; pgin.dispatchEvent(new Event('change', {bubbles: true})); } });
+  setInterval(function () { var n = parseInt(pgn && pgn.textContent, 10); if (n > 0 && +slider.max !== n) slider.max = n; if (!dragging && pgin && pgin.value && document.activeElement !== pgin) slider.value = pgin.value; }, 300);
+  if (pgin) pgin.addEventListener('keydown', function (e) { if (e.key === 'Enter') pgin.blur(); });
+  document.body.appendChild(pb);
   // the bottom bar: Listen, Pacer, Swift, Recall, More
   var bar = document.createElement('nav'); bar.id = 'ph-bar'; bar.setAttribute('aria-label', 'Reading tools');
   ['b-listen', 'b-pacer', 'b-swift', 'b-recall'].forEach(function (id) { var b = $(id); if (b) { b.classList.remove('primary'); bar.appendChild(b); } });
   var more = document.createElement('button'); more.className = 'btn'; more.id = 'ph-more'; more.type = 'button';
   more.innerHTML = '\u22EF More<span class="dot" hidden></span>'; bar.appendChild(more);
   document.body.appendChild(bar);
-  // the "More" sheet: page, contents, the other tools and the speed and voice settings
+  // the More sheet: the other tools, then Listen (voice and speed) and the Pacer's speed
   var veil = document.createElement('div'); veil.id = 'ph-veil'; veil.hidden = true;
   var sh = document.createElement('section'); sh.id = 'ph-sheet'; sh.hidden = true; sh.setAttribute('aria-label', 'More tools');
-  sh.innerHTML = '<div class="grab"></div><h3>More</h3><div class="ph-row" id="ph-page"></div><div class="ph-row" id="ph-toc"></div><div class="ph-grid" id="ph-tools"></div><div class="ph-row" id="ph-pacer"></div><div class="ph-row" id="ph-voice"></div><div class="ph-row" id="ph-rate"></div><button class="btn primary" id="ph-done" type="button">Done</button>';
+  sh.innerHTML = '<div class="grab"></div><h3>More</h3><div class="ph-grid" id="ph-tools"></div><h4>Listen</h4><div class="ph-row" id="ph-voice"></div><div class="ph-row" id="ph-rate"></div><h4>Pacer</h4><div class="ph-row" id="ph-pacer"></div><button class="btn primary" id="ph-done" type="button">Done</button>';
   document.body.appendChild(veil); document.body.appendChild(sh);
-  var pg = top.querySelector('.pg'); if (pg) $('ph-page').appendChild(pg);
-  if ($('toc')) $('ph-toc').appendChild($('toc'));
   ['b-map', 'b-review', 'b-base', 'b-sprint', 'b-stats', 'b-more'].forEach(function (id) { var b = $(id); if (b) { b.classList.remove('primary'); $('ph-tools').appendChild(b); } });
   if ($('b-more')) $('b-more').textContent = 'More options';
   var lab = function (input) { var el = $(input); return el ? el.closest('label') : null; };
-  if (lab('pwpm')) $('ph-pacer').appendChild(lab('pwpm'));
   if (lab('lvoice')) $('ph-voice').appendChild(lab('lvoice'));
   if (lab('lrate')) $('ph-rate').appendChild(lab('lrate'));
+  if (lab('pwpm')) $('ph-pacer').appendChild(lab('pwpm'));
   var open = function () { sh.hidden = false; veil.hidden = false; }, close = function () { sh.hidden = true; veil.hidden = true; };
   more.addEventListener('click', open); veil.addEventListener('click', close); $('ph-done').addEventListener('click', close);
-  // a tool that opens its own window closes the sheet first
   $('ph-tools').addEventListener('click', function (e) { if (e.target.closest('.btn')) close(); });
-  if ($('toc')) $('toc').addEventListener('change', close);
+  // every reader window: a close button that stays in view (it does what Escape does)
+  var esc = function () { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); };
+  [].forEach.call(document.querySelectorAll('.dlg'), function (d) { var x = document.createElement('button'); x.type = 'button'; x.className = 'ph-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '\u2715'; x.addEventListener('click', esc); d.insertBefore(x, d.firstChild); });
+  // Swift: an Exit at the top as well as in its bar
+  if ($('swift') && $('sw-exit')) { var sx = document.createElement('button'); sx.type = 'button'; sx.id = 'ph-swx'; sx.textContent = '\u2715 Exit'; sx.addEventListener('click', function () { $('sw-exit').click(); }); $('swift').appendChild(sx); }
   // "Open another book" goes back to My books; the phone keeps its books there
   document.addEventListener('click', function (e) {
     if (e.target.closest('#m-open') && window.parent && window.parent.__closeReader) { e.preventDefault(); e.stopPropagation(); window.parent.__closeReader(); }
   }, true);
   // a sideways swipe turns the page (vertical scrolling stays as it is)
-  var sx = 0, sy = 0, st = 0;
-  document.addEventListener('touchstart', function (e) { if (!e.target.closest('#pages')) return; var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive: true});
+  var sx0 = 0, sy0 = 0, st = 0;
+  document.addEventListener('touchstart', function (e) { if (!e.target.closest('#pages')) return; var t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; st = Date.now(); }, {passive: true});
   document.addEventListener('touchend', function (e) {
-    if (!st || !e.target.closest('#pages')) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; var quick = Date.now() - st < 700; st = 0;
+    if (!st || !e.target.closest('#pages')) return; var t = e.changedTouches[0], dx = t.clientX - sx0, dy = t.clientY - sy0; var quick = Date.now() - st < 700; st = 0;
     if (quick && Math.abs(dx) > 60 && Math.abs(dy) < 45) { var b = $(dx < 0 ? 'next' : 'prev'); if (b) b.click(); }
   }, {passive: true});
   // notes due for review: a badge on More
