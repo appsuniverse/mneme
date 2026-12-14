@@ -89,6 +89,11 @@ button,select,input,textarea{font:inherit;color:inherit}
 #ph-sheet .ph-grid .btn{min-height:48px;font-size:15px;justify-content:center;display:flex;align-items:center;gap:6px}
 #ph-done{min-height:50px;font-size:16px}
 #m-forget{display:none !important}
+/* Swift mode has its own controls at the bottom: the phone toolbar steps aside while it is open */
+body:has(#swift:not([hidden])) #ph-bar{display:none}
+.sw-bar{padding-bottom:calc(22px + env(safe-area-inset-bottom)) !important}
+body:has(#swift:not([hidden])) #toast{top:calc(12px + env(safe-area-inset-top)) !important;bottom:auto !important}
+
 /* Swift mode on a phone: no keyboard hints or full screen, bigger controls that wrap */
 #sw-hint,#sw-fs{display:none !important}
 .sw-bar .pill{flex-wrap:wrap;justify-content:center;gap:8px}
