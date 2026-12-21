@@ -1,12 +1,12 @@
 {
  "name": "Mneme",
  "short_name": "Mneme",
- "description": "Mneme, the Muse of memory: your reader for the books you choose, on this phone and offline.",
+ "description": "Mneme, the Muse of memory: your reader, on this device and offline.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#0c0e14",
+ "background_color": "#eceae4",
  "theme_color": "#eceae4",
  "icons": [
   {
