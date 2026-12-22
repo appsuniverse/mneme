@@ -1,5 +1,5 @@
-// Mneme Update 16 · version 3.9, kept on this device so it opens offline. The books themselves are kept by the app (IndexedDB), not here.
-const CACHE = 'library-2dbf713443';
+// Mneme Update 17 · version 4.0, kept on this device so it opens offline. The books themselves are kept by the app (IndexedDB), not here.
+const CACHE = 'library-6570ab56ec';
 const FILES = ["./", "./index.html", "./catalogue.bin", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-1024.png", "./skin.jpg", "./skin-night.jpg"];
 // a new version caches all its files first (fresh from the network), then takes over; the page shows "Update ready"
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
