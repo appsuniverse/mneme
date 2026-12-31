@@ -496,6 +496,16 @@ html.skin{--chip:#6f6a5c}   /* 5.0: chip and field edges stay at 3:1 or more whe
 .newsbar[open] .nb-c .ic{transform:rotate(90deg)}
 @media (prefers-reduced-motion: reduce){.newsbar .nb-c .ic{transition:none}}
 .row.pages{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+/* ==== 5.5 ==== */
+/* no whole-app zoom on any screen (pans still scroll) */
+html,body{touch-action:pan-x pan-y}
+/* the book card's cover is a button: a tap shows it full screen */
+.sh-head .cvz{border:0;padding:0;cursor:zoom-in;display:block}
+.coverview{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:rgba(10,14,24,.92)}
+.coverview[hidden]{display:none}
+.coverview img{max-width:100%;max-height:calc(100% - var(--tap) - 16px);object-fit:contain;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.coverview .cvclose{background:var(--surface);color:var(--ink)}
 
 </style>
 </head>
@@ -561,6 +571,7 @@ html.skin{--chip:#6f6a5c}   /* 5.0: chip and field edges stay at 3:1 or more whe
 </div>
 <div id="dropzone" class="dropzone" hidden><div><svg class="ic" aria-hidden="true"><use href="#i-local_library"/></svg><b>Drop the PDFs to add them</b><span>Mneme keeps them on this device.</span></div></div>
 <div class="veil" id="veil" hidden></div>
+<div class="coverview" id="coverview" role="dialog" aria-modal="true" aria-label="Book cover" hidden><img alt=""><button type="button" class="btn cvclose" data-cvclose aria-label="Close the cover">Close</button></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden></section>
 <section class="sheet" id="filters" role="dialog" aria-modal="true" aria-labelledby="f-t" hidden></section>
 <div class="dlg" id="dlg" role="alertdialog" aria-modal="true" hidden></div>
@@ -578,7 +589,7 @@ html.skin{--chip:#6f6a5c}   /* 5.0: chip and field edges stay at 3:1 or more whe
    and opens with the passphrase (AES-256-GCM, key from PBKDF2-SHA256). Storage names are those of Mneme's phone app
    and the library app, so reading data carries over: IndexedDB library-reader (the PDFs), my-books (the phone's own
    book details), localStorage library.reading.v1, reader.*, mneme.*. New here: IndexedDB mneme-lock (a remembered key). */
-const APP = {name: 'Mneme', update: 31, version: 'Update 31 · version 5.4', date: '31 December 2026', build: 'b73683e3'};
+const APP = {name: 'Mneme', update: 32, version: 'Update 32 · version 5.5', date: '1 January 2027', build: '7dc3ea94'};
 const CAT_URL = 'catalogue.bin?v=32593ed78e';
 const MAIL = 'christian.sagenes@gmail.com';
 
@@ -740,6 +751,16 @@ if (window.visualViewport) { const vv = window.visualViewport, settle = () => { 
     if (a && a.matches && a.matches('input, textarea, select, [contenteditable]')) return;
     if (vv.offsetTop > 0 || (document.scrollingElement && document.scrollingElement.scrollTop > 0)) window.scrollTo(0, 0); };
   vv.addEventListener('resize', settle); vv.addEventListener('scroll', settle); document.addEventListener('focusout', () => setTimeout(settle, 350)); }
+/* 5.5 (Christian, 1 Jan: pinching the book card left ghost images). Safari's whole-app zoom is stopped on every screen, as
+   in the reader since 5.1: iOS 26 draws the parts pinned to the screen twice or out of place while the app is zoomed. The
+   ways to see more stay: the iPhone's Text Size (Mneme follows it), pinching a page in the reader, iOS Accessibility >
+   Zoom, and (new) a tap on the book card's cover shows the cover full screen. */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+let COVER_FROM = null;
+function openCover(b, from) { if (!b) return; COVER_FROM = from || document.activeElement; const v = $('coverview'), img = v.querySelector('img');
+  img.src = coverURL(b); img.alt = 'Cover of ' + b.title; v.setAttribute('aria-label', 'Cover of ' + b.title); v.hidden = false; v.querySelector('[data-cvclose]').focus(); }
+function closeCover() { const v = $('coverview'); if (v.hidden) return; v.hidden = true; v.querySelector('img').removeAttribute('src'); if (COVER_FROM && COVER_FROM.focus) COVER_FROM.focus(); COVER_FROM = null; }
+$('coverview').addEventListener('click', e => { if (!e.target.closest('img, [data-cvclose]')) closeCover(); });
 function showLock() { html.classList.remove('pending'); $('app').hidden = true; $('lock').hidden = false; setTimeout(() => focusPass(), 60); }
 async function boot() {
   applyLook(); regSW();
@@ -849,7 +870,7 @@ function openSheet(b, from) {
   const fact = (v, l) => v ? `<div><dt>${l}</dt><dd>${v}</dd></div>` : '';
   const where = s.finished ? 'Finished ' + day(s.finished) : s.pct ? `${s.pct}% read${s.chap ? ' · ' + esc(s.chap) : ''}${s.page ? ' · page ' + s.page : ''}` : s.opened ? 'Opened ' + day(s.opened) : 'Not started';
   $('sheet').innerHTML = `<div class="grab" aria-hidden="true"></div>
-    <div class="sh-head"><span class="cv" style="--tint:${esc(b.tint)}"><img src="${coverURL(b)}" alt=""></span>
+    <div class="sh-head"><button type="button" class="cv cvz" data-coverview="${b.i}" aria-label="Show the cover full screen" style="--tint:${esc(b.tint)}"><img src="${coverURL(b)}" alt=""></button>
       <div><h2 id="sh-t">${esc(b.title)}</h2>${b.sub ? `<p>${esc(b.sub)}</p>` : ''}<p>${esc(b.authors)}${b.year ? ' · ' + b.year : ''}</p></div>
       <button type="button" class="btn ghost sh-close" data-close aria-label="Close">${icon('close')}</button></div>
     <dl class="facts">${fact(b.pages, 'pages')}${fact(b.chapters, b.unit || 'chapters')}${fact(time(b.minutes), 'to read')}</dl>
@@ -1031,7 +1052,7 @@ function closeDlg(v) { if ($('dlg').hidden) return false; $('dlg').hidden = true
 
 /* ---- one click handler for the app ---- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-i],[data-open],[data-fav],[data-done],[data-close],[data-mode],[data-export],[data-import],[data-locknow],[data-forget],[data-add],[data-checkbooks],[data-checkupd],[data-nightpages],[data-daypages],[data-jump],[data-status],[data-pickpdf],[data-news],[data-later],[data-testvoice],[data-seepaused],[data-a],[data-other]');
+  const t = e.target.closest('[data-i],[data-open],[data-fav],[data-done],[data-close],[data-mode],[data-export],[data-import],[data-locknow],[data-forget],[data-add],[data-checkbooks],[data-checkupd],[data-nightpages],[data-daypages],[data-coverview],[data-cvclose],[data-jump],[data-status],[data-pickpdf],[data-news],[data-later],[data-testvoice],[data-seepaused],[data-a],[data-other]');
   if (!t) { if (e.target === $('veil')) { if (!closeDlg(false)) { closeSheet(); closeFilters(); } } return; }
   const B = k => BOOKS[+t.dataset[k]];
   if (t.dataset.a != null) { closeDlg(t.dataset.a === '1'); return; }
@@ -1047,6 +1068,8 @@ document.addEventListener('click', async e => {
   if (t.dataset.add != null) { $('addfiles').click(); return; }
   if (t.dataset.checkbooks != null) { checkBooks(); return; }
   if (t.dataset.checkupd != null) { checkUpdate(true); return; }
+  if (t.dataset.coverview != null) { openCover(B('coverview'), t); return; }
+  if (t.dataset.cvclose != null) { closeCover(); return; }
   if (t.dataset.daypages) { store.set('mneme.dayPages', t.dataset.daypages); document.querySelectorAll('[data-daypages]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); say({bright: 'Pages by day: bright.', dim: 'Pages by day: dimmed.', warm: 'Pages by day: warm.'}[t.dataset.daypages]); return; }   // 5.2
   if (t.dataset.nightpages) { store.set('mneme.nightPages', t.dataset.nightpages); document.querySelectorAll('[data-nightpages]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); say({bright: 'Pages at night: bright.', dim: 'Pages at night: dimmed.', warm: 'Pages at night: warm.'}[t.dataset.nightpages]); return; }
   if (t.dataset.jump) { const h = $(t.dataset.jump); if (h) { h.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } return; }
@@ -1062,7 +1085,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 's-pic') { setPicture(e.target.checked); say(e.target.checked ? 'Background picture on.' : 'Background picture off.'); } });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (closeDlg(false)) return; if (!$('sheet').hidden) { closeSheet(); return; } if (!$('filters').hidden) { closeFilters(); return; } }
+  if (e.key === 'Escape') { if (!$('coverview').hidden) { closeCover(); return; } if (closeDlg(false)) return; if (!$('sheet').hidden) { closeSheet(); return; } if (!$('filters').hidden) { closeFilters(); return; } }
   if (e.key === 'Tab') { if (!$('dlg').hidden) trapTab(e, $('dlg')); else if (!$('sheet').hidden) trapTab(e, $('sheet')); else if (!$('filters').hidden) trapTab(e, $('filters')); }
   if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F') && CAT && !$('rdr').hidden && !$('lp').hidden) { e.preventDefault(); $('lp-q').focus(); $('lp-q').select(); return; }
   if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F') && CAT && $('rdr').hidden) { e.preventDefault(); if (TAB !== 'library') go('library', {focus: false}); $('q').focus(); $('q').select(); }
@@ -1168,7 +1191,7 @@ function renderHome() {
 }
 /* 4.2: Home's notes. What's new: once after each update, until "Got it". The backup reminder: places, notes and highlights live only
    on this device; after 30 days without an export (or none yet), a card offers Export now or Later (a week). */
-const WHATS_NEW = ['Zooming a page: the Fit page sign shows while you zoom, then moves out of the way into the bottom bar as a small “200%” button (tap it to fit the page)', 'Settings › Appearance: Book pages, with By day and At night together', 'Reading aloud no longer shows “Keep Mneme open while listening”'];
+const WHATS_NEW = ['Tap a cover on a book’s card to see it full screen', 'Pinching no longer zooms the whole app (it left ghost images on the iPhone); larger text follows your iPhone’s Text Size, and in a book you can still pinch the page', 'Zooming a page: the Fit page sign moves into the bottom bar as a small “200%” button'];
 function news() {   // 5.0: one line ("What's new in version 5.0 · See"), opening to the list; Got it hides it until the next update
   if (store.get('mneme.seen') === APP.version) return '';
   return `<details class="newsbar"><summary><span class="nb-i" aria-hidden="true">${icon('star')}</span><span class="nb-t">What’s new in ${esc(APP.version.replace(/^.*?(version [\d.]+)$/, '$1'))}</span><span class="nb-c" aria-hidden="true">${icon('arrow_back')}</span></summary><ul>${WHATS_NEW.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn" data-news>Got it</button></details>`; }
