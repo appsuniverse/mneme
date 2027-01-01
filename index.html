@@ -516,6 +516,10 @@ html,body{touch-action:pan-x pan-y}
 .sh-status .seg button .ic{width:20px;height:20px}
 .sh-status .seg.stack button{flex-direction:row;gap:8px}
 .row.pages .seg button{padding:0 4px;font-size:.875rem}
+/* ==== 5.11 ==== */
+/* every choice bar in Settings fits on one line at the largest standard text size (Theme, Line spacing, Book pages) */
+#v-settings .seg:not(.off) button{padding:0 4px;font-size:.8125rem;flex:1 1 auto}   /* the size of iOS's own segmented controls; widths follow the words */
+.update .btn:disabled{opacity:1;color:#1f2a44}
 
 </style>
 </head>
@@ -599,7 +603,7 @@ html,body{touch-action:pan-x pan-y}
    and opens with the passphrase (AES-256-GCM, key from PBKDF2-SHA256). Storage names are those of Mneme's phone app
    and the library app, so reading data carries over: IndexedDB library-reader (the PDFs), my-books (the phone's own
    book details), localStorage library.reading.v1, reader.*, mneme.*. New here: IndexedDB mneme-lock (a remembered key). */
-const APP = {name: 'Mneme', update: 37, version: 'Update 37 · version 5.10', date: '1 January 2027', build: 'f0df198f'};
+const APP = {name: 'Mneme', update: 38, version: 'Update 38 · version 5.11', date: '1 January 2027', build: '10e32533'};
 const CAT_URL = 'catalogue.bin?v=32593ed78e';
 const MAIL = 'christian.sagenes@gmail.com';
 
@@ -1110,7 +1114,9 @@ function regSW() {
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('update').hidden = false; });
-  navigator.serviceWorker.register('sw.js').then(reg => {
+  // 5.11: register with the same address the version in use came from (an update uses its own, see updateNow)
+  const cur = navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL, swURL = cur && /sw\.js/.test(cur) ? 'sw.js' + new URL(cur).search : 'sw.js';
+  navigator.serviceWorker.register(swURL).then(reg => {
     const check = () => reg.update().catch(() => { /* offline */ });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
     setInterval(check, 30 * 60 * 1000);
@@ -1119,16 +1125,30 @@ function regSW() {
 /* 5.0 (critique 3: the iPhone stayed on 4.2 for days unnoticed): Mneme asks the site which version it has, on opening, when
    it comes back to the screen (at most every 10 minutes) and from Settings > About > Check for update. A newer one shows
    "Version N is ready" with Update now, which fetches it and reloads */
-let UPD = '', UPDMSG = '', UPD_AT = 0;
-async function latestOnline() { try { const r = await fetch('sw.js?check=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return null; const m = /Mneme (Update \d+ · version [\d.]+)/.exec(await r.text()); return m ? m[1] : null; } catch (e) { return null; } }
+let UPD = '', UPD_KEY = '', UPDMSG = '', UPD_AT = 0;
+async function latestOnline() { try { const r = await fetch('sw.js?check=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return null; const t = await r.text(), m = /Mneme (Update \d+ · version [\d.]+)/.exec(t), k = /const CACHE = 'library-([0-9a-f]+)'/.exec(t); UPD_KEY = k ? k[1] : ''; return m ? m[1] : null; } catch (e) { return null; } }
 async function checkUpdate(manual) { UPD_AT = Date.now(); const say2 = t => { UPDMSG = t; const el = $('s-upd-msg'); if (el) el.textContent = t; };
   if (manual) say2('Checking…'); const v = await latestOnline(), short = x => x.replace(/^.*?(version [\d.]+)$/, '$1');
   if (!v) { if (manual) say2('Couldn’t reach the site. Try again when you’re online.'); return; }
   if (v === APP.version) { if (manual) say2('You have the latest version (' + short(v) + ').'); return; }
-  UPD = v; say2(short(v).replace(/^v/, 'V') + ' is ready.'); $('update').querySelector('span').textContent = short(v).replace(/^v/, 'V') + ' is ready'; $('update-go').textContent = 'Update now'; $('update').hidden = false; }
-async function updateNow() { $('update-go').disabled = true; $('update-go').textContent = 'Updating…';
-  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { const done = new Promise(res => { navigator.serviceWorker.addEventListener('controllerchange', res, {once: true}); setTimeout(res, 8000); }); await reg.update(); await done; } } catch (e) { /* reload anyway */ }
-  location.reload(); }
+  let tried = null; try { tried = JSON.parse(store.get('mneme.updTry') || 'null'); } catch (e) { /* none */ }
+  if (tried && tried.v === v && Date.now() - tried.at < 15 * 60000) { UPD = v; say2(short(v).replace(/^v/, 'V') + ' is still being published; Mneme will try again shortly.'); $('update').querySelector('span').textContent = short(v).replace(/^v/, 'V') + ' is still being published'; $('update-go').textContent = 'Try again'; $('update-go').disabled = false; $('update').hidden = false; return; }   // 5.11: no loop
+  UPD = v; say2(short(v).replace(/^v/, 'V') + ' is ready.'); $('update').querySelector('span').textContent = short(v).replace(/^v/, 'V') + ' is ready'; $('update-go').textContent = 'Update now'; $('update-go').disabled = false; $('update').hidden = false; }
+/* 5.11 (Christian: updating was stuck): the update asks for the new version under its own address (sw.js?c=...), which
+   GitHub's caches have never seen; Mneme switches only when the new version has arrived whole; otherwise it says so, the
+   button works again, and the next check tries again (no reload loop) */
+async function updateNow() { const b = $('update-go'), v = UPD, key = UPD_KEY, short = x => x.replace(/^.*?(version [\d.]+)$/, '$1').replace(/^v/, 'V');
+  b.disabled = true; b.textContent = 'Updating…';
+  const ok = await new Promise(res => { let done = false; const fin = x => { if (!done) { done = true; res(x); } }; setTimeout(() => fin(false), 45000);
+    if (!navigator.serviceWorker || !key) { fin(true); return; }
+    navigator.serviceWorker.addEventListener('controllerchange', () => fin(true), {once: true});
+    navigator.serviceWorker.register('sw.js?c=' + key).then(reg => {
+      const watch = w => w && w.addEventListener('statechange', () => { if (w.state === 'redundant') fin(false); });
+      watch(reg.installing); reg.addEventListener('updatefound', () => watch(reg.installing));
+      if (reg.active && reg.active.scriptURL.includes('c=' + key) && !reg.installing && !reg.waiting) fin(true); }).catch(() => fin(false)); });
+  if (ok) { store.set('mneme.updTry', JSON.stringify({v, at: Date.now()})); location.reload(); return; }
+  b.disabled = false; b.textContent = 'Try again';
+  $('update').querySelector('span').textContent = (v ? short(v) : 'The new version') + ' is still being published. Mneme will try again in a few minutes.'; }
 $('update-go').addEventListener('click', () => UPD ? updateNow() : location.reload());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CAT && Date.now() - UPD_AT > 10 * 60000) checkUpdate(false); });
 
@@ -1205,7 +1225,7 @@ function renderHome() {
 }
 /* 4.2: Home's notes. What's new: once after each update, until "Got it". The backup reminder: places, notes and highlights live only
    on this device; after 30 days without an export (or none yet), a card offers Export now or Later (a week). */
-const WHATS_NEW = ['A book’s Status (Reading, Paused, Finished) fits on one line, with each icon above its word', 'Swift mode is calmer: the word sits alone in the middle, and while it plays the controls fade away (tap to bring them back)', 'No more blank pages after scrolling quickly, zooming, or changing Bright, Dimmed, Warm or Dark'];
+const WHATS_NEW = ['Updates no longer get stuck: if a new version isn’t fully published yet, Mneme says so and tries again later', 'Every choice in Settings fits on one line at larger text (Theme, Line spacing, Book pages)', 'Swift mode is calmer, and a book’s Status fits on one line'];
 function news() {   // 5.0: one line ("What's new in version 5.0 · See"), opening to the list; Got it hides it until the next update
   if (store.get('mneme.seen') === APP.version) return '';
   return `<details class="newsbar"><summary><span class="nb-i" aria-hidden="true">${icon('star')}</span><span class="nb-t">What’s new in ${esc(APP.version.replace(/^.*?(version [\d.]+)$/, '$1'))}</span><span class="nb-c" aria-hidden="true">${icon('arrow_back')}</span></summary><ul>${WHATS_NEW.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn" data-news>Got it</button></details>`; }
