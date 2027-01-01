@@ -1,5 +1,5 @@
-// Mneme Update 40 · version 5.13, kept on this device so it opens offline. The books themselves are kept by the app (IndexedDB), not here.
-const CACHE = 'library-174d686efe';
+// Mneme Update 41 · version 5.14, kept on this device so it opens offline. The books themselves are kept by the app (IndexedDB), not here.
+const CACHE = 'library-1c3f17e080';
 const FILES = ["./", "./index.html", "./catalogue.bin", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-1024.png", "./skin.jpg", "./skin-night.jpg"];
 // a new version caches all its files first (fresh from the network), then takes over; the page shows "Update ready"
 // 5.11: GitHub's caches can hand out an older copy for about 10 minutes after an upload, so each file is asked for with this
