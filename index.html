@@ -523,6 +523,10 @@ html,body{touch-action:pan-x pan-y}
 /* ==== 5.12: Title glide ==== */
 .gliding{text-overflow:clip!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .glin{display:inline-block;white-space:nowrap;will-change:transform}
+/* ==== 5.13 (Christian: no underlined "Write to…") ==== the email link is a button-like control, not underlined text */
+.row.fb a{display:inline-block;min-height:var(--tap);padding:10px 14px;border:1px solid var(--chip);border-radius:12px;line-height:1.3;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9375rem;overflow-wrap:anywhere;text-align:left}
+.row.fb a:active{background:var(--seg)}
+.row.fb a .nw{display:inline-block}   /* the address keeps to one line where it fits */
 
 </style>
 </head>
@@ -606,7 +610,7 @@ html,body{touch-action:pan-x pan-y}
    and opens with the passphrase (AES-256-GCM, key from PBKDF2-SHA256). Storage names are those of Mneme's phone app
    and the library app, so reading data carries over: IndexedDB library-reader (the PDFs), my-books (the phone's own
    book details), localStorage library.reading.v1, reader.*, mneme.*. New here: IndexedDB mneme-lock (a remembered key). */
-const APP = {name: 'Mneme', update: 39, version: 'Update 39 · version 5.12', date: '1 January 2027', build: '367d36db'};
+const APP = {name: 'Mneme', update: 40, version: 'Update 40 · version 5.13', date: '1 January 2027', build: '9939f24a'};
 const CAT_URL = 'catalogue.bin?v=32593ed78e';
 const MAIL = 'christian.sagenes@gmail.com';
 
@@ -1252,7 +1256,7 @@ function renderHome() {
 }
 /* 4.2: Home's notes. What's new: once after each update, until "Got it". The backup reminder: places, notes and highlights live only
    on this device; after 30 days without an export (or none yet), a card offers Export now or Later (a week). */
-const WHATS_NEW = ['Long titles: on the covers, a title that doesn’t fit keeps its last words (“The Project Manage… AI Handbook”); a title cut off on one line glides to show the rest (Settings › Appearance › Long titles)', 'Choices no longer make the screen jump: Theme, Line spacing, Book pages and a book’s Status change in place', 'Updates no longer get stuck'];
+const WHATS_NEW = ['Settings › About: “Ideas, suggestions or questions”, with a clear Write to button', 'Choices no longer make the screen jump; long titles keep their last words on the covers and glide on one line'];
 function news() {   // 5.0: one line ("What's new in version 5.0 · See"), opening to the list; Got it hides it until the next update
   if (store.get('mneme.seen') === APP.version) return '';
   return `<details class="newsbar"><summary><span class="nb-i" aria-hidden="true">${icon('star')}</span><span class="nb-t">What’s new in ${esc(APP.version.replace(/^.*?(version [\d.]+)$/, '$1'))}</span><span class="nb-c" aria-hidden="true">${icon('arrow_back')}</span></summary><ul>${WHATS_NEW.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn" data-news>Got it</button></details>`; }
@@ -1562,7 +1566,7 @@ async function renderSettings() {
   <section class="set" aria-labelledby="s-about"><h2 id="s-about" class="h2">About</h2>
     <div class="card"><div class="row"><span>Version</span><span>${esc(APP.version)}</span></div><div class="row"><span>Released</span><span>${esc(APP.date)}</span></div><div class="row"><span>Build</span><span>${esc(APP.build)}</span></div>
       <div class="row upd"><button type="button" class="btn" data-checkupd>Check for update</button><span id="s-upd-msg" role="status" aria-live="polite">${esc(UPDMSG)}</span></div>
-      <div class="row fb"><span>Ideas, problems or questions</span><a href="mailto:${MAIL}?subject=${encodeURIComponent('Mneme feedback · ' + APP.version)}&body=${encodeURIComponent('\n\n\n—\nMneme ' + APP.version + ' · build ' + APP.build)}">Write to ${MAIL}</a></div>
+      <div class="row fb"><span>Ideas, suggestions or questions</span><a href="mailto:${MAIL}?subject=${encodeURIComponent('Mneme feedback · ' + APP.version)}&body=${encodeURIComponent('\n\n\n—\nMneme ' + APP.version + ' · build ' + APP.build)}">Write to <span class="nw">${MAIL}</span></a></div>
       <p class="legal">Icons: Google Material Symbols, Apache License 2.0. Font: Atkinson Hyperlegible Next, Braille Institute of America, SIL Open Font License 1.1. PDF rendering: PDF.js (Mozilla), Apache License 2.0.</p></div></section>`;
   if (had && $(had)) $(had).focus();
 }
